@@ -1,0 +1,12 @@
+PARAS ZOCKHILFE fuer Minecraft 26.2
+===================================
+Eigenes GitHub-Repository dafuer anlegen (z. B. "Paras-Zockhilfe-26-2"), damit die
+1.21.11-Version unberuehrt bleibt. Ablauf wie gewohnt:
+1. ZIP entpacken, inneren Ordner oeffnen, alles hochladen (Datei hinzufuegen > Dateien hochladen).
+2. Workflow anlegen (Reiter Aktionen > selbst einrichten) mit Java 25, Datei build.yml
+   (siehe Chat), einmal pro Repository.
+3. Fertige JAR unter Artefakte herunterladen: paras-zockhilfe-26.2-1.0.0.jar.
+4. In .minecraft/mods legen, dazu Fabric Loader + Fabric API fuer 26.2.
+
+Hinweis: FancyLoot und SkyLyrics sind in dieser Version NICHT eingebaut (die Jars waren fuer 1.21.11).
+Die Kaestchen zeigen "nicht installiert", solange du keine 26.2-Versionen davon einzeln installierst.

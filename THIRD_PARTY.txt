@@ -1,0 +1,3 @@
+Diese Version fuer Minecraft 26.2 enthaelt KEINE eingebetteten fremden Mods.
+FancyLoot und SkyLyrics koennen (falls es 26.2-Versionen gibt) einzeln in den mods-Ordner
+gelegt werden; die Kaestchen in Paras Zockhilfe erkennen sie dann automatisch.
