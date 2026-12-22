@@ -20,3 +20,6 @@ Bedienung:
 - Drop Guard: Items anklicken = gesperrt. ALT halten = bewusst droppen.
 
 Config: config/paras_zockhilfe.json
+
+Boden-Items (Ersatz fuer FancyLoot): Menue > Boden-Items. Darstellung (3D/flach, zur Kamera, stehend),
+Schweben, Drehtempo und Groesse - ganz ohne fremde Mod.

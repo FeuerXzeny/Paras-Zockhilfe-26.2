@@ -1,0 +1,47 @@
+PARAS ZOCKHILFE v1.2 - Minecraft 26.2
+=====================================
+
+NEU
+- Begleiter-Pets (Menue > Cosmetics > Begleiter-Pet): Papagei (5 Farben), Mini-Drache,
+  Geist, Biene, Fledermaus, Katze. Auf der Schulter (rechts/links) oder fliegt hinterher
+  mit Fluegelschlag und leichtem Wippen. Groesse einstellbar. Nur fuer dich sichtbar (F5).
+  Die Katze sitzt immer auf der Schulter.
+
+GEAENDERT
+- Inventar-Box: kleiner, startet oben rechts in der Ecke. Im Inventar (E) an der Box
+  anfassen und ziehen = verschieben. Position wird gespeichert.
+  Zuruecksetzen: Menue > Inventare > "Box-Position zuruecksetzen".
+  Diagnose: beim ersten Anzeigen steht im Log "[Paras Zockhilfe] Inventar-Box wird gezeichnet bei x,y".
+
+UNGETESTET
+- Pets und verschiebbare Box wurden nicht im echten Minecraft getestet.
+- Beim Schleichen kann ein Schulter-Pet leicht neben der Schulter schweben.
+
+v1.2.1
+- Inventar-Box wurde im Inventar nicht angezeigt -> laeuft jetzt ueber die offiziellen
+  Fabric-Screen-Events (wird als Letztes gezeichnet, ueber allen anderen Mods).
+- Ausgeblendet (x) bleibt oben rechts ein kleiner Knopf "Inventare" -> Klick = Box wieder da.
+  (Nur wenn mindestens ein Inventar gespeichert ist.)
+
+v1.3.0
+- NEU: InvSee Summary (Menue > "InvSee Summary"). Zaehlt ausgewaehlte Items (max. 12) im
+  offenen Inventar und zeigt sie rechts daneben, dazu Ruestung mit Rest-Haltbarkeit.
+  Einstellbar: wo (fremde Inventare/invsee, Kisten/Faesser/Shulker, Enderkiste, eigenes
+  Inventar), Item-Namen, Ruestung, Liste/Kompakt, Hintergrund, Position (Box ziehen).
+  Item-Auswahl mit Suche aus allen Items im Spiel.
+  Erkennung: Kisten/Enderkiste ueber den Fenstertitel, alles andere mit Kisten-Layout
+  (z. B. /invsee) zaehlt als "fremdes Inventar".
+
+v1.4.0
+- NEU: Offhand Protection (Menue > "Offhand Protection"). Nur ausgewaehlte Items duerfen
+  in die Offhand (Auswahl aus allen Items, Suche, Schnell-Auswahl: Nur Totems / Nur Schilde /
+  Totems + Perlen). Geblockt werden: F-Taste im Spiel, Item in den Offhand-Slot legen,
+  Zahlentaste ueber dem Offhand-Slot, F ueber einem Slot im Inventar, Shift-Klick auf ein
+  Schild. ALT halten = trotzdem erlauben (abschaltbar). Leere Liste = alles erlaubt.
+  Nicht geblockt: Creative-Inventar und Server-Befehle, die dir Items geben.
+
+v1.5.0
+- Offhand Protection: Fenster jetzt wie Drop Guard mit Tabs (Alle Items, Inventar, Erlaubt,
+  Einstellungen). Erlaubte Items = gruener Hintergrund + Haken.
+- HUD > Totem an der Hotbar: Farbe der Totem-Zahl waehlbar, dunkler Rand um die Zahl
+  (besser lesbar, Standard an), optional gleiche Farbe im HUD-Kasten.
