@@ -38,7 +38,7 @@ public final class ControlList {
 		scroll = Math.max(0, Math.min(max, scroll - amount * 14));
 	}
 
-	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my) {
+	public void render(GuiGraphicsExtractor g, int mx, int my) {
 		g.enableScissor(x, y, x + w, y + h);
 		int cy = y - (int) scroll;
 		int rw = w - 8;

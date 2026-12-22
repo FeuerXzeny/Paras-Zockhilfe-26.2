@@ -61,4 +61,13 @@ public final class Ui {
 		g.fill(x, y + 3, x + 5, y + 6, 0xFFFFC83D);
 		g.fill(x + 2, y + 4, x + 3, y + 5, 0xFF7A5200);
 	}
+
+	/** Text mit dunklem Rand rundherum (gut lesbar auf hellem Hintergrund). */
+	public static void outlined(GuiGraphicsExtractor g, Font f, String s, int x, int y, int color) {
+		int dark = (color & 0xFF000000) | 0x101010;
+		for (int dx = -1; dx <= 1; dx++)
+			for (int dy = -1; dy <= 1; dy++)
+				if (dx != 0 || dy != 0) g.text(f, s, x + dx, y + dy, dark, false);
+		g.text(f, s, x, y, color, false);
+	}
 }

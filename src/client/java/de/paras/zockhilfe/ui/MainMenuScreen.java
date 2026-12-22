@@ -1,7 +1,6 @@
 package de.paras.zockhilfe.ui;
 
 import de.paras.zockhilfe.Config;
-import de.paras.zockhilfe.ExternalMods;
 import de.paras.zockhilfe.ParasClient;
 import de.paras.zockhilfe.Theme;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -37,16 +36,18 @@ public class MainMenuScreen extends BaseScreen {
 				() -> c.dropGuard, v -> c.dropGuard = v, p -> new DropGuardScreen(this)));
 		cards.add(new Card("Hit Tweaks", "Shockwave + Funken", new ItemStack(Items.DIAMOND_SWORD), yes,
 				() -> c.hitTweaks, v -> c.hitTweaks = v, p -> new HitTweaksScreen(this)));
-		cards.add(new Card("Kill-Effekte", "Blitz, K.O., Feuerwerk", new ItemStack(Items.LIGHTNING_ROD), yes,
+		cards.add(new Card("Kill-Effekte", "Blitz, K.O., Feuerwerk", new ItemStack(Items.BLAZE_ROD), yes,
 				() -> c.kill.enabled, v -> c.kill.enabled = v, p -> new KillScreen(this)));
 		cards.add(new Card("Hand-Items", "Größe + Position", new ItemStack(Items.IRON_PICKAXE), yes,
 				() -> c.handEnabled, v -> c.handEnabled = v, p -> new HandItemScreen(this)));
 		cards.add(new Card("HUD", "Combo, Totems, Pops", new ItemStack(Items.CLOCK), yes,
 				() -> c.hudEnabled, v -> c.hudEnabled = v, p -> new HudScreen(this)));
-		cards.add(new Card("Cosmetics", "Mützen, Krone, Halo", new ItemStack(Items.GOLDEN_HELMET), yes,
-				() -> de.paras.zockhilfe.Cosmetics.any(c), v -> {
-					if (!v) for (int i = 0; i < de.paras.zockhilfe.Cosmetics.NAMES.length; i++) de.paras.zockhilfe.Cosmetics.set(c, i, false);
-					else de.paras.zockhilfe.Cosmetics.set(c, 0, true);
+		cards.add(new Card("Cosmetics", "Hüte + Pets", new ItemStack(Items.GOLDEN_HELMET), yes,
+				() -> de.paras.zockhilfe.Cosmetics.any(c) || c.petEnabled, v -> {
+					if (!v) {
+						for (int i = 0; i < de.paras.zockhilfe.Cosmetics.NAMES.length; i++) de.paras.zockhilfe.Cosmetics.set(c, i, false);
+						c.petEnabled = false;
+					} else de.paras.zockhilfe.Cosmetics.set(c, 0, true);
 				}, p -> new CosmeticsScreen(this)));
 		cards.add(new Card("Rüstung", "Teile ausblenden", new ItemStack(Items.NETHERITE_CHESTPLATE), yes,
 				() -> c.armorHide, v -> c.armorHide = v, p -> new ArmorScreen(this)));
@@ -54,10 +55,12 @@ public class MainMenuScreen extends BaseScreen {
 				() -> c.totemEnabled, v -> c.totemEnabled = v, p -> new TotemScreen(this)));
 		cards.add(new Card("Boden-Items", "Größe am Boden", new ItemStack(Items.HOPPER), yes,
 				() -> c.groundEnabled, v -> c.groundEnabled = v, p -> new GroundItemsScreen(this)));
-		cards.add(new Card("FancyLoot", "Look von Drops", new ItemStack(Items.AMETHYST_SHARD), ExternalMods::flAvailable,
-				ExternalMods::flEnabled, ExternalMods::flSetEnabled, p -> new FancyLootScreen(this)));
-		cards.add(new Card("SkyLyrics", "Spotify-Lyrics in 3D", new ItemStack(Items.NOTE_BLOCK), ExternalMods::skyAvailable,
-				ExternalMods::skyEnabled, ExternalMods::skySetEnabled, p -> ExternalMods.skyScreen()));
+		cards.add(new Card("Inventare", "Speichern + anzeigen", new ItemStack(Items.CHEST), yes,
+				null, null, p -> new InventoriesScreen(this)));
+		cards.add(new Card("InvSee Summary", "Items zählen", new ItemStack(Items.TOTEM_OF_UNDYING), yes,
+				() -> c.sumEnabled, v -> c.sumEnabled = v, p -> new InvSummaryScreen(this)));
+		cards.add(new Card("Offhand Protection", "Nur erlaubte Items", new ItemStack(Items.ARMOR_STAND), yes,
+				() -> c.offEnabled, v -> c.offEnabled = v, p -> new OffhandScreen(this)));
 	}
 
 	@Override protected int wantedWidth() { return 28 + 3 * CW + 2 * GAP; }
@@ -149,7 +152,7 @@ public class MainMenuScreen extends BaseScreen {
 		double mx = event.x(), my = event.y();
 		int sx = px + pw - 92, sy = py + ph - 26;
 		if (Ui.inside(mx, my, sx, sy, 84, 18)) {
-			this.minecraft.setScreen(new SettingsScreen(this));
+			this.minecraft.gui.setScreen(new SettingsScreen(this));
 			return true;
 		}
 		if (Ui.inside(mx, my, gx(), gy(), gw(), gh())) {
@@ -163,7 +166,7 @@ public class MainMenuScreen extends BaseScreen {
 					Config.save();
 				} else {
 					Screen s = c.open.apply(this);
-					if (s != null) this.minecraft.setScreen(s);
+					if (s != null) this.minecraft.gui.setScreen(s);
 				}
 				return true;
 			}

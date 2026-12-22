@@ -4,6 +4,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import de.paras.zockhilfe.Config;
 import de.paras.zockhilfe.ParasClient;
 import de.paras.zockhilfe.Theme;
+import de.paras.zockhilfe.update.UpdateScreen;
+import de.paras.zockhilfe.update.Updater;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
@@ -19,7 +21,7 @@ public class SettingsScreen extends BaseScreen {
 	public SettingsScreen(net.minecraft.client.gui.screens.Screen parent) { super("Einstellungen", parent); }
 
 	@Override protected int wantedWidth() { return 340; }
-	@Override protected int wantedHeight() { return 250; }
+	@Override protected int wantedHeight() { return 300; }
 
 	@Override
 	protected void init() {
@@ -38,12 +40,29 @@ public class SettingsScreen extends BaseScreen {
 		} else {
 			list.add(ControlList.cycle("Hintergrund", Theme.NAMES, () -> c.theme, v -> c.theme = v));
 		}
-		list.add(ControlList.toggle("Animierter Hintergrund", () -> c.animatedBackground, v -> c.animatedBackground = v))
-			.add(ControlList.swatches("Akzentfarbe", Theme.ACCENTS, () -> c.accent, v -> c.accent = v, true))
+		if (c.menuStyle == 1) {
+			list.add(ControlList.slider("Hintergrund abdunkeln", 0, 80, 5, () -> c.backdropDim, v -> c.backdropDim = (int) v, v -> (int) v + "%"));
+		}
+		list.add(ControlList.swatches("Akzentfarbe", Theme.ACCENTS, () -> c.accent, v -> c.accent = v, true))
+			.add(ControlList.toggle("Regenbogen-Akzent (Farbe wechselt)", () -> c.accentRainbow, v -> c.accentRainbow = v))
+			.add(ControlList.cycle("Fenster-Rand", Theme.BORDER_NAMES, () -> c.panelBorder, v -> c.panelBorder = v))
+			.add(ControlList.header("Animierter Hintergrund"))
+			.add(ControlList.toggle("Animation an", () -> c.animatedBackground, v -> { c.animatedBackground = v; buildList(); }));
+		if (c.animatedBackground) {
+			list.add(ControlList.cycle("Partikel-Art", Theme.PARTICLE_NAMES, () -> c.particleStyle, v -> c.particleStyle = v))
+				.add(ControlList.slider("Partikel-Menge", 10, 140, 2, () -> c.particleAmount, v -> c.particleAmount = (int) v, v -> String.valueOf((int) v)));
+		}
+		list
 			.add(ControlList.header("Steuerung"))
 			.add(ControlList.button("", () -> capturing ? "Drücke eine Taste ... (ESC = abbrechen)"
 					: "Menü-Taste: " + ParasClient.OPEN.getTranslatedKeyMessage().getString() + "  (klicken zum Ändern)",
 					() -> capturing = true, false))
+			.add(ControlList.header("Updates"))
+			.add(ControlList.cycle("Neue Versionen", new String[]{"Automatisch", "Fragen", "Aus"}, () -> c.updateMode, v -> c.updateMode = v))
+			.add(ControlList.button("", () -> "Jetzt nach Updates suchen (du hast v" + Updater.current() + ")", () -> {
+				Updater.checkAsync(true);
+				Minecraft.getInstance().gui.setScreen(new UpdateScreen(this));
+			}, false))
 			.add(ControlList.header("Daten"))
 			.add(ControlList.button("", () -> confirmReset ? "Wirklich alles zurücksetzen? Nochmal klicken" : "Alle Einstellungen zurücksetzen",
 					() -> {
@@ -51,13 +70,15 @@ public class SettingsScreen extends BaseScreen {
 						Config d = new Config();
 						c.theme = d.theme; c.menuStyle = d.menuStyle; c.glassOpacity = d.glassOpacity; c.glassTint = d.glassTint;
 						c.accent = d.accent; c.animatedBackground = d.animatedBackground;
+						c.accentRainbow = d.accentRainbow; c.particleStyle = d.particleStyle; c.particleAmount = d.particleAmount;
+						c.panelBorder = d.panelBorder; c.backdropDim = d.backdropDim;
 						c.resetHitTweaks();
 						c.dropGuard = d.dropGuard; c.protectedItems.clear(); c.indicatorMode = d.indicatorMode;
 						c.indicatorColor = d.indicatorColor; c.indicatorOpacity = d.indicatorOpacity;
 						c.altBypass = d.altBypass; c.showBlockMessage = d.showBlockMessage;
 						Config.save(); confirmReset = false;
 					}, true))
-			.add(ControlList.info("Paras Zockhilfe v1.0 - Minecraft 1.21.11"));
+			.add(ControlList.info("Paras Zockhilfe v" + Updater.current() + " - Minecraft 26.2"));
 	}
 
 	@Override

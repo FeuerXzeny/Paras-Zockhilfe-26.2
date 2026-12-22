@@ -43,7 +43,7 @@ public class GroundItemsScreen extends BaseScreen {
 	}
 
 	@Override protected int wantedWidth() { return 490; }
-	@Override protected int wantedHeight() { return 300; }
+	@Override protected int wantedHeight() { return 330; }
 	@Override protected boolean menuKeyCloses() { return search == null || !search.isFocused(); }
 
 	private int lw() { return 250; }
@@ -60,7 +60,10 @@ public class GroundItemsScreen extends BaseScreen {
 		Config c = Config.get();
 		list = new ControlList(this.font);
 		list.add(ControlList.header("Größe am Boden"))
-			.add(ControlList.toggle("Eigene Größen aktiv", () -> c.groundEnabled, v -> c.groundEnabled = v))
+			.add(ControlList.toggle("Boden-Anpassung aktiv", () -> c.groundEnabled, v -> c.groundEnabled = v))
+			.add(ControlList.cycle("Darstellung", new String[]{"3D drehend (normal)", "3D zur Kamera", "3D stehend", "2D papierdünn drehend", "2D papierdünn zur Kamera", "2D papierdünn stehend"}, () -> c.groundMode, v -> c.groundMode = v))
+			.add(ControlList.toggle("Auf und ab schweben", () -> c.groundBob, v -> c.groundBob = v))
+			.add(ControlList.slider("Drehtempo", 0.2, 3.0, 0.1, () -> c.groundSpin, v -> c.groundSpin = (float) v, v -> String.format("%.1fx", v)))
 			.add(ControlList.slider("Alle Items", 0.3, 3.0, 0.05, () -> c.groundScale, v -> c.groundScale = (float) v, v -> String.format("%.2fx", v)))
 			.add(ControlList.slider("Nur das gewählte Item", 0.3, 3.0, 0.05,
 					() -> c.groundItems.getOrDefault(selected, c.groundScale),
@@ -120,25 +123,41 @@ public class GroundItemsScreen extends BaseScreen {
 
 		// rechts: Einstellungen + Vorschau
 		int rx = px + 14 + lw() + 12, rw = pw - 28 - lw() - 12;
-		list.bounds(rx, py + 46, rw, 128);
+		int listH = Math.max(90, Math.min(176, ph - 120));
+		list.bounds(rx, py + 46, rw, listH);
 		list.render(g, mx, my);
 
-		Ui.text(g, font, "VORSCHAU", rx, py + 178, Theme.accent());
-		int bh = ph - 178 - 22 - 12;
-		Ui.framed(g, rx, py + 190, rw, bh, 0xFF0C1018, Theme.accentA(120));
-		g.fill(rx + 1, py + 190 + bh * 2 / 3, rx + rw - 1, py + 190 + bh - 1, 0xFF3F6B2E);
+		int top = py + 46 + listH + 8;
+		Ui.text(g, font, "VORSCHAU", rx, top, Theme.accent());
+		if (!c.groundEnabled) Ui.text(g, font, "AUS - oben einschalten!", rx + 70, top, Theme.RED);
+		int bh = Math.max(40, ph - (top - py) - 36);
+		int by = top + 12;
+		Ui.framed(g, rx, by, rw, bh, 0xFF0C1018, Theme.accentA(120));
+		g.fill(rx + 1, by + bh * 2 / 3, rx + rw - 1, by + bh - 1, 0xFF3F6B2E);
 		float s = c.groundEnabled ? c.groundItems.getOrDefault(selected, c.groundScale) : 1f;
 		ItemStack st = ItemStack.EMPTY;
 		for (Entry e : ALL) if (e.id.equals(selected)) { st = e.stack; break; }
 		if (!st.isEmpty()) {
-			g.enableScissor(rx + 1, py + 191, rx + rw - 1, py + 190 + bh - 1);
+			g.enableScissor(rx + 1, by + 1, rx + rw - 1, by + bh - 1);
 			g.pose().pushMatrix();
-			g.pose().translate(rx + rw / 2f, py + 190 + bh * 0.62f);
-			g.pose().scale(2.6f * s);
+			// Animierte Vorschau: Drehung (als Breite), Schweben (auf/ab), 2D = hauchdünn von der Seite
+			float ticks = (System.currentTimeMillis() % 600000L) / 50f;
+			int mode = c.groundEnabled ? c.groundMode : 0;
+			boolean bob = !c.groundEnabled || c.groundBob;
+			double ang;
+			if (mode == 1 || mode == 4) ang = 0;
+			else if (mode == 2 || mode == 5) ang = 0.5;
+			else ang = ticks / 20.0 * (c.groundEnabled ? c.groundSpin : 1f);
+			float w = (float) Math.cos(ang);
+			float minW = mode >= 3 ? 0.03f : 0.35f;
+			if (Math.abs(w) < minW) w = w < 0 ? -minW : minW;
+			float bobY = bob ? (float) Math.sin(ticks / 10.0) * 5f : 0f;
+			g.pose().translate(rx + rw / 2f, by + bh * 0.62f - bobY);
+			g.pose().scale(2.0f * s * w, 2.0f * s);
 			g.item(st, -8, -14);
 			g.pose().popMatrix();
 			g.disableScissor();
-			Ui.text(g, font, st.getHoverName().getString() + "  " + String.format("%.2fx", s), rx, py + 190 + bh + 4, Theme.MUTED);
+			Ui.text(g, font, st.getHoverName().getString() + "  " + String.format("%.2fx", s), rx, by + bh + 4, Theme.MUTED);
 		}
 		super.extractRenderState(g, mx, my, delta);
 	}

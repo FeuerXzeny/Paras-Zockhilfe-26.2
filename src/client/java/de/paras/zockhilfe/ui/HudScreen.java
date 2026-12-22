@@ -28,7 +28,7 @@ public class HudScreen extends BaseScreen {
 		list = new ControlList(this.font);
 		list.add(ControlList.header("Anzeige"))
 			.add(ControlList.toggle("HUD aktiv", () -> c.hudEnabled, v -> c.hudEnabled = v))
-			.add(ControlList.button("HUD mit der Maus verschieben", null, () -> this.minecraft.setScreen(new HudEditScreen(this)), false))
+			.add(ControlList.button("HUD mit der Maus verschieben", null, () -> this.minecraft.gui.setScreen(new HudEditScreen(this)), false))
 			.add(ControlList.cycle("Schnell-Position", new String[]{"Oben links", "Oben rechts", "Unten links", "Unten rechts"},
 					() -> (c.hudX > 0.5f ? 1 : 0) + (c.hudY > 0.5f ? 2 : 0),
 					v -> { c.hudX = (v % 2 == 1) ? 1f : 0f; c.hudY = (v >= 2) ? 1f : 0f; }))
@@ -44,6 +44,10 @@ public class HudScreen extends BaseScreen {
 			.add(ControlList.slider("Abstand Zahl zum Totem", 0, 12, 1, () -> c.totemSlotDist, v -> c.totemSlotDist = (int) v, v -> (int) v + " px"))
 			.add(ControlList.slider("Position links/rechts", -60, 60, 1, () -> c.totemSlotX, v -> c.totemSlotX = (int) v, v -> String.format("%+d", (int) v)))
 			.add(ControlList.slider("Position hoch/runter", -40, 40, 1, () -> c.totemSlotY, v -> c.totemSlotY = (int) v, v -> String.format("%+d", (int) v)))
+			.add(ControlList.swatches("Farbe der Totem-Zahl", new int[]{0xFFFFFF, 0xFACC15, 0xFB923C, 0x4ADE80, 0x38BDF8, 0xA78BFA, 0xF472B6, 0x22D3EE, 0x000000},
+					() -> c.totemNumColor, v -> c.totemNumColor = v, false))
+			.add(ControlList.toggle("Dunkler Rand um die Zahl", () -> c.totemNumOutline, v -> c.totemNumOutline = v))
+			.add(ControlList.toggle("Farbe auch im HUD-Kasten", () -> c.totemNumInHud, v -> c.totemNumInHud = v))
 			.add(ControlList.header("Totem-Pops"))
 			.add(ControlList.slider("Zahl wird gelb ab", 1, 15, 1, () -> c.hudPopYellow, v -> { c.hudPopYellow = (int) v; if (c.hudPopRed < c.hudPopYellow) c.hudPopRed = c.hudPopYellow; }, v -> (int) v + " Pops"))
 			.add(ControlList.slider("Zahl wird rot ab", 1, 20, 1, () -> c.hudPopRed, v -> c.hudPopRed = Math.max((int) v, c.hudPopYellow), v -> (int) v + " Pops"))
