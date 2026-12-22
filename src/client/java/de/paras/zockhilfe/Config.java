@@ -7,8 +7,10 @@ import net.fabricmc.loader.api.FabricLoader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -33,13 +35,24 @@ public class Config {
 	/** Einstellungen der Kill-Effekte. */
 	public static class KillProfile {
 		public boolean enabled = false;
-		/** 0 Blitz, 1 K.O., 2 Seelen, 3 Feuerwerk, 4 Explosion, 5 Konfetti */
+		/** 0 Blitz, 1 K.O., 2 Seelen, 3 Feuerwerk, 4 Explosion, 5 Konfetti, ab 6 feste Effekte (KillShow) */
 		public int effect = 0;
 		public int color = 0xFACC15;
 		public int opacity = 90;
 		public float size = 1.0f;
+		/** 0 alle, 1 nur Spieler, 2 nur Mobs (alles ausser Spielern), 3 nur feindliche Monster */
+		public int filter = 0;
 		/** Dauer in Ticks (20 = 1 Sekunde). */
 		public int duration = 20;
+	}
+
+	/** Ein gespeichertes Inventar ("Screenshot"): Item-ID + Anzahl pro Slot. */
+	public static class InvSnapshot {
+		public String name = "";
+		public long time = 0L;
+		/** Slot 0-8 Hotbar, 9-35 Inventar, 36-39 Rüstung (Schuhe..Helm), 40 Offhand. "" = leer. */
+		public String[] ids = new String[0];
+		public int[] counts = new int[0];
 	}
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -53,6 +66,17 @@ public class Config {
 	public int menuStyle = 1;
 	public int glassOpacity = 22;
 	public int glassTint = 0;
+	/** Akzentfarbe läuft langsam durch alle Farben. */
+	public boolean accentRainbow = false;
+	/** 0 Punkte, 1 Sterne, 2 Schnee, 3 Blasen, 4 Glühwürmchen */
+	public int particleStyle = 0;
+	public int particleAmount = 46;
+	/** 0 dünn, 1 leuchtend, 2 keiner */
+	public int panelBorder = 0;
+	/** Abdunklung hinter dem Menü im Glas-Stil (Prozent). */
+	public int backdropDim = 40;
+	/** Updates: 0 = automatisch laden, 1 = fragen, 2 = aus. */
+	public int updateMode = 1;
 
 	// ---------- Drop Guard ----------
 	public boolean dropGuard = true;
@@ -91,6 +115,16 @@ public class Config {
 	public float cosScale = 1.0f;
 	public float cosLift = -0.04f;
 	public int cosColor = 0;
+	// ---------- Begleiter-Pet (Teil der Cosmetics) ----------
+	public boolean petEnabled = false;
+	/** 0 Papagei, 1 Mini-Drache, 2 Geist, 3 Biene, 4 Fledermaus, 5 Katze */
+	public int petType = 0;
+	/** 0 auf der Schulter, 1 fliegt hinterher (Katze sitzt immer auf der Schulter) */
+	public int petMode = 0;
+	/** 0 rechts, 1 links */
+	public int petSide = 0;
+	public int petColor = 0;
+	public float petScale = 1.0f;
 
 	// ---------- HUD ----------
 	public boolean hudEnabled = false;
@@ -116,9 +150,50 @@ public class Config {
 	public KillProfile kill = new KillProfile();
 
 	// ---------- Items am Boden ----------
-	public boolean groundEnabled = false;
+	public boolean groundEnabled = true;
 	public float groundScale = 1.0f;
+	/** 0 Vanilla, 1 3D zur Kamera, 2 3D stehend, 3 2D drehend, 4 2D zur Kamera, 5 2D stehend (2D = papierdünn) */
+	public int groundMode = 0;
+	public boolean groundBob = true;
+	public float groundSpin = 1.0f;
 	public Map<String, Float> groundItems = new HashMap<>();
+
+	// ---------- Inventar-Screenshots ----------
+	public List<InvSnapshot> invSnaps = new ArrayList<>();
+	/** Welcher Screenshot neben dem Inventar angezeigt wird (-1 = keiner). */
+	public int invShown = -1;
+	/** Auch in Kisten/Öfen usw. anzeigen, nicht nur im eigenen Inventar. */
+	public boolean invInContainers = true;
+	/** Position der Box als Anteil des freien Platzes (0..1). -1 = Standard (oben rechts). */
+	public float invBoxX = -1f;
+	public float invBoxY = -1f;
+	/** Zuletzt angezeigte Box (zum Wiederöffnen über den Knopf "Inventare"). */
+	public int invLastShown = 0;
+
+	// ---------- InvSee Summary (Item-Zähler neben Inventaren) ----------
+	public boolean sumEnabled = false;
+	public boolean sumNames = true;
+	public boolean sumArmor = true;
+	/** Hintergrund-Deckkraft in Prozent. */
+	public int sumBg = 70;
+	/** 0 = Liste, 1 = Kompakt (nur Symbole) */
+	public int sumLayout = 0;
+	public boolean sumOwn = false;
+	public boolean sumChests = true;
+	public boolean sumEnder = true;
+	public boolean sumOthers = true;
+	public List<String> sumItems = new ArrayList<>(List.of("minecraft:totem_of_undying", "minecraft:end_crystal",
+			"minecraft:enchanted_golden_apple", "minecraft:firework_rocket", "minecraft:ender_pearl",
+			"minecraft:cobweb", "minecraft:experience_bottle"));
+	public float sumX = -1f;
+	public float sumY = -1f;
+
+	// ---------- Offhand Protection ----------
+	public boolean offEnabled = false;
+	/** Nur diese Items dürfen in die Offhand. Leer = alles erlaubt. */
+	public Set<String> offAllowed = new LinkedHashSet<>(List.of("minecraft:totem_of_undying"));
+	public boolean offMessage = true;
+	public boolean offAltBypass = true;
 
 	// ---------- Totem-Anzeige an der Hotbar ----------
 	public boolean totemSlot = false;
@@ -127,6 +202,12 @@ public class Config {
 	public int totemSlotDist = 2;
 	public int totemSlotX = 0;
 	public int totemSlotY = 0;
+	/** Farbe der Totem-Zahl (RGB). */
+	public int totemNumColor = 0xFFFFFF;
+	/** Dunkler Rand um die Zahl, damit sie überall lesbar ist. */
+	public boolean totemNumOutline = true;
+	/** Gleiche Farbe auch für die Totem-Zahl im HUD-Kasten. */
+	public boolean totemNumInHud = false;
 	public int hudPopYellow = 5;
 	public int hudPopRed = 8;
 
@@ -173,6 +254,11 @@ public class Config {
 		if (instance.pop == null) instance.pop = new HitProfile();
 		if (instance.kill == null) instance.kill = new KillProfile();
 		if (instance.groundItems == null) instance.groundItems = new HashMap<>();
+		if (instance.invSnaps == null) instance.invSnaps = new ArrayList<>();
+		if (instance.sumItems == null) instance.sumItems = new ArrayList<>();
+		if (instance.offAllowed == null) instance.offAllowed = new LinkedHashSet<>();
+		instance.invSnaps.removeIf(sn -> sn == null || sn.ids == null || sn.counts == null || sn.ids.length != sn.counts.length);
+		if (instance.invShown >= instance.invSnaps.size()) instance.invShown = -1;
 		if (instance.profilesVersion < 1) {
 			Config d = new Config();
 			HitProfile h = instance.hits;

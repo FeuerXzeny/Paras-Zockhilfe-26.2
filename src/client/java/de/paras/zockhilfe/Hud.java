@@ -24,7 +24,12 @@ import java.util.UUID;
 /** Info-Anzeige: Combo, CPS, Totems und Totem-Pops. Position, Größe und Hintergrund einstellbar. */
 public final class Hud {
 	private static final ArrayDeque<Long> CLICKS = new ArrayDeque<>();
-	private static final ItemStack TOTEM = new ItemStack(Items.TOTEM_OF_UNDYING);
+	/** Erst beim ersten Zeichnen erzeugen - beim Spielstart sind die Item-Daten noch nicht fertig. */
+	private static ItemStack totem;
+	private static ItemStack totem() {
+		if (totem == null) totem = new ItemStack(Items.TOTEM_OF_UNDYING);
+		return totem;
+	}
 	private static final Map<UUID, Integer> POPS = new HashMap<>();
 	private static final Map<UUID, String> NAMES = new HashMap<>();
 	private static Object lastLevel;
@@ -74,7 +79,7 @@ public final class Hud {
 		}
 		if (mc.player == null) return;
 		long window = mc.getWindow().handle();
-		boolean down = mc.screen == null && GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+		boolean down = mc.gui.screen() == null && GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
 		if (down && !wasDown) CLICKS.addLast(System.currentTimeMillis());
 		wasDown = down;
 		if (combo > 0 && tick - lastHit > 60) combo = 0;
@@ -108,7 +113,7 @@ public final class Hud {
 		Config c = Config.get();
 		Minecraft mc = Minecraft.getInstance();
 		boolean pv = preview;
-		if (!pv && (!c.hudEnabled || mc.player == null || mc.options.hideGui)) return;
+		if (!pv && (!c.hudEnabled || mc.player == null)) return;
 		Font font = mc.font;
 
 		boolean showCps = c.hudCps || pv, showCombo = c.hudCombo || pv, showTotems = c.hudTotems || pv;
@@ -158,9 +163,9 @@ public final class Hud {
 			ry += rowH;
 		}
 		if (showTotems) {
-			g.item(TOTEM, 4, ry - 3);
+			g.item(totem(), 4, ry - 3);
 			int n = pv ? 4 : totems(mc);
-			Ui.right(g, font, "x" + n, bw - 6, ry + 1, n == 0 ? Theme.RED : Theme.accent());
+			Ui.right(g, font, "x" + n, bw - 6, ry + 1, n == 0 ? Theme.RED : (c.totemNumInHud ? (0xFF000000 | c.totemNumColor) : Theme.accent()));
 			ry += rowH;
 		}
 		if (!pops.isEmpty()) {
@@ -183,7 +188,7 @@ public final class Hud {
 	public static void drawTotemSlot(GuiGraphicsExtractor g, DeltaTracker tracker) {
 		Config c = Config.get();
 		Minecraft mc = Minecraft.getInstance();
-		if (!c.totemSlot || mc.player == null || mc.options.hideGui) return;
+		if (!c.totemSlot || mc.player == null) return;
 		Font font = mc.font;
 		int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
 		int ix = w / 2 - 8 + c.totemSlotX, iy = h - 41 + c.totemSlotY;
@@ -197,7 +202,9 @@ public final class Hud {
 			case 3 -> { tx = ix - d - tw; ty = iy + 4; }
 			default -> { tx = ix + 8 - tw / 2; ty = iy + 16 + d; }
 		}
-		g.item(TOTEM, ix, iy);
-		Ui.text(g, font, text, tx, ty, n == 0 ? Theme.RED : 0xFFFFFFFF);
+		g.item(totem(), ix, iy);
+		int col = n == 0 ? Theme.RED : (0xFF000000 | c.totemNumColor);
+		if (c.totemNumOutline) Ui.outlined(g, font, text, tx, ty, col);
+		else Ui.text(g, font, text, tx, ty, col);
 	}
 }

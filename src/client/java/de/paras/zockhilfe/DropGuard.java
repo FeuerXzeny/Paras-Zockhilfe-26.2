@@ -45,7 +45,7 @@ public final class DropGuard {
 
 	/** Verhindert das Droppen per Q-Taste im Spiel (ohne offenes Menue). */
 	public static void startTick(Minecraft mc) {
-		if (mc.player == null || mc.screen != null) return;
+		if (mc.player == null || mc.gui.screen() != null) return;
 		ItemStack held = mc.player.getMainHandItem();
 		if (blocks(held)) {
 			boolean any = false;

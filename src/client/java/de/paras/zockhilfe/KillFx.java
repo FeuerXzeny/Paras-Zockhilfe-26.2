@@ -19,13 +19,16 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 
-/** Kill-Effekte: Blitz, K.O.-Schriftzug, Seelen, Feuerwerk, Explosion, Konfetti. */
+/** Kill-Effekte: Blitz, K.O.-Schriftzug, Seelen, Feuerwerk, Explosion, Konfetti + die festen Effekte aus KillShow. */
 public final class KillFx {
 	private static final class Kill {
 		final double x, y, z;
 		final long seed;
+		/** Gemerkt beim Kill, damit ein fester Effekt immer zu Ende läuft. */
+		final int effect;
 		int age;
-		Kill(double x, double y, double z, long seed) { this.x = x; this.y = y; this.z = z; this.seed = seed; }
+		Kill(double x, double y, double z, long seed, int effect) { this.x = x; this.y = y; this.z = z; this.seed = seed; this.effect = effect; }
+		boolean fixed() { return KillShow.is(effect); }
 	}
 
 	private static final List<Kill> KILLS = new ArrayList<>();
@@ -59,8 +62,15 @@ public final class KillFx {
 		Minecraft mc = Minecraft.getInstance();
 		if (!p.enabled || e == null || e == mc.player) return;
 		if (e.getId() != lastHitId || tick - lastHitTick > 80) return;
+		boolean isPlayer = e instanceof Player;
+		switch (p.filter) {
+			case 1 -> { if (!isPlayer) return; }
+			case 2 -> { if (isPlayer) return; }
+			case 3 -> { if (e.getType().getCategory() != net.minecraft.world.entity.MobCategory.MONSTER) return; }
+			default -> { }
+		}
 		lastHitId = -1;
-		KILLS.add(new Kill(e.getX(), e.getY(), e.getZ(), RNG.nextLong()));
+		KILLS.add(new Kill(e.getX(), e.getY(), e.getZ(), RNG.nextLong(), p.effect));
 	}
 
 	private static void dust(ClientLevel level, double x, double y, double z, int rgb, float size) {
@@ -76,6 +86,7 @@ public final class KillFx {
 		while (it.hasNext()) {
 			Kill k = it.next();
 			k.age++;
+			if (k.fixed()) { if (k.age / 20.0 >= KillShow.length(k.effect)) it.remove(); continue; }
 			if (k.age > duration(p)) { it.remove(); continue; }
 			double eff = k.age * (double) base(p) / duration(p);
 			float sz = p.size;
@@ -128,6 +139,7 @@ public final class KillFx {
 
 	public static void render(LevelRenderContext ctx) {
 		if (KILLS.isEmpty()) return;
+		renderFixed(ctx);
 		Config.KillProfile p = Config.get().kill;
 		if (p.effect != 0 && p.effect != 4) return;
 		Minecraft mc = Minecraft.getInstance();
@@ -143,6 +155,7 @@ public final class KillFx {
 	private static void drawAll(PoseStack.Pose m, VertexConsumer vc, Vec3 cam, Config.KillProfile p, float partial) {
 		float op = p.opacity / 100f;
 		for (Kill k : KILLS) {
+			if (k.fixed()) continue;
 			double t = (k.age + partial) / duration(p);
 			if (p.effect == 4) {
 				float a = (float) (op * (1 - t));
@@ -154,6 +167,18 @@ public final class KillFx {
 				float a = (float) (op * (1 - t * t)) * flicker;
 				bolt(vc, m, k, cam, p, a, k.seed + k.age / 3);
 			}
+		}
+	}
+
+	/** Feste Effekte: Farbe, Größe und Dauer kommen aus KillShow, nicht aus den Einstellungen. */
+	private static void renderFixed(LevelRenderContext ctx) {
+		Vec3 cam = ctx.levelState().cameraRenderState.pos;
+		float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+		for (Kill k : KILLS) {
+			if (!k.fixed()) continue;
+			double dx = k.x - cam.x, dy = k.y - cam.y, dz = k.z - cam.z, t = (k.age + partial) / 20.0;
+			ctx.submitNodeCollector().submitCustomGeometry(ctx.poseStack(), KillLayer.type(),
+					(m, vc) -> KillShow.draw(KillLayer.sink(vc, m, dx, dy, dz), k.effect, t, k.seed, -dx, -dy, -dz));
 		}
 	}
 
@@ -194,6 +219,7 @@ public final class KillFx {
 		Minecraft mc = Minecraft.getInstance();
 		int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
 		for (Kill k : KILLS) {
+			if (k.fixed()) continue;
 			double t = (double) k.age / duration(p);
 			if (p.effect == 0 && k.age >= 1 && k.age <= 3) {
 				int a = (int) (70 * (p.opacity / 100.0));
